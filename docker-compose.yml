@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  airflow-webserver:
+    build: .
+    container_name: merqube-airflow
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////opt/airflow/airflow.db
+      - AIRFLOW__CORE__FERNET_KEY=''
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AWS_DEFAULT_REGION=us-east-1
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./airflow_dags:/opt/airflow/dags
+      - ./glue_jobs:/opt/glue_jobs
+      - ./sql:/opt/sql
+      - ./tests:/opt/tests
+    command: >
+      bash -c "airflow db init &&
+               airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true &&
+               airflow webserver"
